@@ -1,0 +1,129 @@
+/* Content Script 样式 */
+
+#story-assistant-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 400px;
+  height: 100vh;
+  background: white;
+  border-left: 1px solid #dadce0;
+  z-index: 10000;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-assistant-header {
+  background: #1a73e8;
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dadce0;
+}
+
+.story-assistant-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.story-assistant-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+.story-assistant-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 18px;
+}
+
+.story-assistant-toolbar-btn:hover {
+  background: #f1f3f4;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  #story-assistant-sidebar {
+    width: 100vw;
+    right: 0;
+  }
+}
+
+/* 确保不影响Google Docs原有样式 */
+.kix-appview-editor {
+  transition: margin-right 0.3s ease;
+}
+
+#story-assistant-sidebar.open ~ .kix-appview-editor {
+  margin-right: 400px;
+}
+
+/* 错误高亮样式 */
+.story-assistant-highlight {
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.story-assistant-highlight:hover {
+  opacity: 0.8;
+}
+
+.story-assistant-spelling {
+  background-color: #ffeb3b !important;
+}
+
+.story-assistant-grammar {
+  background-color: #ff9800 !important;
+}
+
+.story-assistant-punctuation {
+  background-color: #f44336 !important;
+}
+
+.story-assistant-capitalization {
+  background-color: #e91e63 !important;
+}
+
+.story-assistant-preposition {
+  background-color: #9c27b0 !important;
+}
+
+.story-assistant-missing-words {
+  background-color: #673ab7 !important;
+}
+
+.story-assistant-other {
+  background-color: #607d8b !important;
+}

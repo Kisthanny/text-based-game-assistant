@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>故事助手</title>
+  <link rel="stylesheet" href="sidebar.css">
+  <!-- 权限策略配置，允许使用Chrome AI API -->
+    <meta http-equiv="Permissions-Policy" content="writer=*, rewriter=*, summarizer=*, proofreader=*, clipboard-write=*">
+  <!-- Proofreader API 源试用令牌 -->
+  <meta http-equiv="origin-trial" content="AiCUr8dGq2lIuIFa6BW2OiFelDlQ6Byu7DsjSGNlC3jcGVf0mvACwejmDV5YgX7g1oSubamLx1pw5R+2LsKI/AUAAABxeyJvcmlnaW4iOiJjaHJvbWUtZXh0ZW5zaW9uOi8vYWxqZ2lsY2NqY25kZG9qZmZvZGtjaG5rZXBtcGtuYmoiLCJmZWF0dXJlIjoiQUlQcm9vZnJlYWRlckFQSSIsImV4cGlyeSI6MTc3OTE0ODgwMH0=">
+</head>
+<body>
+  <div class="sidebar-container">
+    <!-- 故事生成面板 -->
+    <div class="panel" id="story-generation-panel">
+      <h4>✨ AI故事生成</h4>
+      <div class="form-group">
+        <label>故事提示:</label>
+        <textarea id="story-prompt" placeholder="请输入您的故事提示，例如：一个关于魔法世界的冒险故事..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>故事风格:</label>
+        <select id="story-tone">
+          <option value="neutral">中性（默认）</option>
+          <option value="formal">正式</option>
+          <option value="casual">随意</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>故事长度:</label>
+        <select id="story-length">
+          <option value="short">短篇</option>
+          <option value="medium">中篇</option>
+          <option value="long">长篇</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>输出语言:</label>
+        <select id="story-language">
+          <option value="en" selected>English (目前仅支持英文)</option>
+        </select>
+      </div>
+      <button id="generate-story-btn" class="primary-btn">生成故事</button>
+      <div id="story-generation-status" class="status"></div>
+      <div id="story-preview" class="story-preview" style="display: none;">
+        <h5>生成的故事预览:</h5>
+        <div class="preview-content"></div>
+        <div class="insert-instructions">
+          <small style="color: #666; font-size: 12px; margin-bottom: 8px; display: block;">
+            📋 故事已复制到剪贴板，请在Google Docs中按Ctrl+V粘贴
+          </small>
+        </div>
+        <button id="copy-story-btn" class="primary-btn">复制到剪贴板</button>
+      </div>
+    </div>
+
+    <!-- 情节分析面板 -->
+    <div class="panel" id="plot-analysis-panel">
+      <h4>🌳 情节分析</h4>
+      <button id="analyze-plot-btn" class="primary-btn">分析当前故事</button>
+      <div id="plot-tree" class="plot-tree"></div>
+    </div>
+
+    <!-- 情节重写面板 -->
+    <div class="panel" id="plot-rewrite-panel">
+      <h4>✏️ 情节重写</h4>
+      <div class="form-group">
+        <label>选择要重写的情节:</label>
+        <select id="plot-select">
+          <option value="">请先分析故事</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>重写风格:</label>
+        <select id="rewrite-tone">
+          <option value="neutral">中性（默认）</option>
+          <option value="formal">正式</option>
+          <option value="casual">随意</option>
+        </select>
+      </div>
+      <button id="rewrite-plot-btn" class="primary-btn" disabled>重写情节</button>
+      <div id="rewrite-status" class="status"></div>
+    </div>
+
+    <!-- 语法检查面板 -->
+    <div class="panel" id="proofread-panel">
+      <h4>🔍 语法检查</h4>
+      <div class="proofread-options">
+        <label><input type="radio" name="proofread-scope" value="full" checked> 全篇检查</label>
+        <label><input type="radio" name="proofread-scope" value="selection"> 选中文本</label>
+        <label><input type="radio" name="proofread-scope" value="paragraph"> 当前段落</label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="include-corrections" checked> 包含错误类型
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="include-explanations" checked> 包含错误解释
+        </label>
+      </div>
+      <div class="form-group">
+        <small style="color: #666; font-size: 12px;">
+          ⚠️ 语法检查目前仅支持英文文本
+        </small>
+      </div>
+      <button id="proofread-btn" class="primary-btn">开始检查</button>
+      <div id="proofread-status" class="status"></div>
+    </div>
+
+    <!-- 导航标签 -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="story-generation">生成</button>
+      <button class="tab-btn" data-tab="plot-analysis">分析</button>
+      <button class="tab-btn" data-tab="plot-rewrite">重写</button>
+      <button class="tab-btn" data-tab="proofread">检查</button>
+    </div>
+  </div>
+
+  <script type="module" src="sidebar.js"></script>
+</body>
+</html>

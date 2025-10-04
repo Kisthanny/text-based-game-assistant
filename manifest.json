@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "文字游戏故事助手",
+  "version": "1.0.0",
+  "description": "为文字游戏作者提供的AI辅助工具，支持故事生成、情节总结、重写和语法检查",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://docs.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "文字游戏故事助手"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.css", "sidebar.js"],
+      "matches": ["https://docs.google.com/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "origin_trial_tokens": [
+    {
+      "origin": "https://docs.google.com",
+      "token": "AiCUr8dGq2lIuIFa6BW2OiFelDlQ6Byu7DsjSGNlC3jcGVf0mvACwejmDV5YgX7g1oSubamLx1pw5R+2LsKI/AUAAABxeyJvcmlnaW4iOiJjaHJvbWUtZXh0ZW5zaW9uOi8vYWxqZ2lsY2NqY25kZG9qZmZvZGtjaG5rZXBtcGtuYmoiLCJmZWF0dXJlIjoiQUlQcm9vZnJlYWRlckFQSSIsImV4cGlyeSI6MTc3OTE0ODgwMH0="
+    }
+  ]
+}

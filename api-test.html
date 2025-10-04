@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome AI API 测试</title>
+  <!-- 权限策略配置，允许使用Chrome AI API -->
+  <meta http-equiv="Permissions-Policy" content="writer=*, rewriter=*, summarizer=*, proofreader=*">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .success { background-color: #d4edda; border-color: #c3e6cb; }
+    .error { background-color: #f8d7da; border-color: #f5c6cb; }
+    .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 4px;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    textarea {
+      width: 100%;
+      height: 100px;
+      margin: 10px 0;
+    }
+    pre {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🤖 Chrome AI API 测试页面</h1>
+  <p>此页面用于测试Chrome内置AI API的功能和参数</p>
+
+  <div class="test-section" id="api-check">
+    <h3>API可用性检查</h3>
+    <button onclick="checkAPIs()">检查所有API</button>
+    <div id="api-status"></div>
+  </div>
+
+  <div class="test-section" id="writer-test">
+    <h3>Writer API 测试</h3>
+    <label>提示词:</label>
+    <textarea id="writer-prompt">写一个关于魔法世界冒险的短故事</textarea>
+    <br>
+    <label>语气:</label>
+    <select id="writer-tone">
+      <option value="neutral">中性（默认）</option>
+      <option value="formal">正式</option>
+      <option value="casual">随意</option>
+    </select>
+    <br>
+    <label>长度:</label>
+    <select id="writer-length">
+      <option value="short">短篇</option>
+      <option value="medium">中篇</option>
+      <option value="long">长篇</option>
+    </select>
+    <br>
+    <button onclick="testWriter()">测试Writer API</button>
+    <div id="writer-status"></div>
+    <div id="writer-output"></div>
+  </div>
+
+  <div class="test-section" id="rewriter-test">
+    <h3>Rewriter API 测试</h3>
+    <label>要重写的文本:</label>
+    <textarea id="rewriter-text">这是一个简单的句子。</textarea>
+    <br>
+    <label>重写语气:</label>
+    <select id="rewriter-tone">
+      <option value="neutral">中性（默认）</option>
+      <option value="formal">正式</option>
+      <option value="casual">随意</option>
+    </select>
+    <br>
+    <button onclick="testRewriter()">测试Rewriter API</button>
+    <div id="rewriter-status"></div>
+    <div id="rewriter-output"></div>
+  </div>
+
+  <div class="test-section" id="summarizer-test">
+    <h3>Summarizer API 测试</h3>
+    <label>要总结的文本:</label>
+    <textarea id="summarizer-text">这是一个很长的文本，需要被总结。这个文本包含了很多信息，包括一些重要的细节和次要的信息。总结功能应该能够提取出主要的信息点，并生成一个简洁的摘要。</textarea>
+    <br>
+    <button onclick="testSummarizer()">测试Summarizer API</button>
+    <div id="summarizer-status"></div>
+    <div id="summarizer-output"></div>
+  </div>
+
+  <div class="test-section" id="proofreader-test">
+    <h3>Proofreader API 测试</h3>
+    <label>要检查的文本:</label>
+    <textarea id="proofreader-text">这个句子有一些语法错误，需要被检查。</textarea>
+    <br>
+    <button onclick="testProofreader()">测试Proofreader API</button>
+    <div id="proofreader-status"></div>
+    <div id="proofreader-output"></div>
+  </div>
+
+  <script>
+    // 检查API可用性
+    function checkAPIs() {
+      const status = document.getElementById('api-status');
+      status.innerHTML = '检查中...';
+      status.className = 'test-section loading';
+
+      const apis = {
+        'Writer API': 'Writer' in self,
+        'Rewriter API': 'Rewriter' in self,
+        'Summarizer API': 'Summarizer' in self,
+        'Proofreader API': 'Proofreader' in self
+      };
+
+      let html = '<h4>API状态:</h4><ul>';
+      let allAvailable = true;
+
+      for (const [name, available] of Object.entries(apis)) {
+        const statusText = available ? '✅ 可用' : '❌ 不可用';
+        const color = available ? 'green' : 'red';
+        html += `<li style="color: ${color}">${name}: ${statusText}</li>`;
+        if (!available) allAvailable = false;
+      }
+      html += '</ul>';
+
+      if (allAvailable) {
+        status.className = 'test-section success';
+        html += '<p><strong>所有API都可用！</strong></p>';
+      } else {
+        status.className = 'test-section error';
+        html += '<p><strong>部分API不可用，请检查Chrome AI设置</strong></p>';
+      }
+
+      status.innerHTML = html;
+    }
+
+    // 测试Writer API
+    async function testWriter() {
+      const status = document.getElementById('writer-status');
+      const output = document.getElementById('writer-output');
+      
+      status.innerHTML = '测试中...';
+      status.className = 'test-section loading';
+      output.innerHTML = '';
+
+      try {
+        const prompt = document.getElementById('writer-prompt').value;
+        const tone = document.getElementById('writer-tone').value;
+        const length = document.getElementById('writer-length').value;
+
+        console.log('Creating Writer with:', { tone, length, format: 'plain-text' });
+
+        const writer = await Writer.create({
+          tone: tone,
+          length: length,
+          format: 'plain-text',
+          outputLanguage: 'en'
+        });
+
+        console.log('Writer created, starting streaming...');
+
+        const stream = writer.writeStreaming(prompt);
+        let fullResponse = '';
+
+        for await (const chunk of stream) {
+          fullResponse = 'Writer' in self ? fullResponse + chunk : chunk;
+          output.innerHTML = `<pre>${fullResponse}</pre>`;
+        }
+
+        status.innerHTML = '✅ Writer API测试成功！';
+        status.className = 'test-section success';
+        console.log('Writer test completed');
+
+      } catch (error) {
+        console.error('Writer test failed:', error);
+        status.innerHTML = `❌ Writer API测试失败: ${error.message}`;
+        status.className = 'test-section error';
+      }
+    }
+
+    // 测试Rewriter API
+    async function testRewriter() {
+      const status = document.getElementById('rewriter-status');
+      const output = document.getElementById('rewriter-output');
+      
+      status.innerHTML = '测试中...';
+      status.className = 'test-section loading';
+      output.innerHTML = '';
+
+      try {
+        const text = document.getElementById('rewriter-text').value;
+        const tone = document.getElementById('rewriter-tone').value;
+
+        console.log('Creating Rewriter with:', { tone, format: 'plain-text' });
+
+        const rewriter = await Rewriter.create({
+          tone: tone,
+          format: 'plain-text',
+          outputLanguage: 'en'
+        });
+
+        console.log('Rewriter created, starting streaming...');
+
+        const stream = rewriter.rewriteStreaming(text);
+        let fullResponse = '';
+
+        for await (const chunk of stream) {
+          fullResponse = 'Rewriter' in self ? fullResponse + chunk : chunk;
+          output.innerHTML = `<pre>${fullResponse}</pre>`;
+        }
+
+        status.innerHTML = '✅ Rewriter API测试成功！';
+        status.className = 'test-section success';
+        console.log('Rewriter test completed');
+
+      } catch (error) {
+        console.error('Rewriter test failed:', error);
+        status.innerHTML = `❌ Rewriter API测试失败: ${error.message}`;
+        status.className = 'test-section error';
+      }
+    }
+
+    // 测试Summarizer API
+    async function testSummarizer() {
+      const status = document.getElementById('summarizer-status');
+      const output = document.getElementById('summarizer-output');
+      
+      status.innerHTML = '测试中...';
+      status.className = 'test-section loading';
+      output.innerHTML = '';
+
+      try {
+        const text = document.getElementById('summarizer-text').value;
+
+        console.log('Creating Summarizer...');
+
+        const summarizer = await Summarizer.create({
+          type: 'tldr',
+          format: 'plain-text',
+          length: 'medium'
+        });
+
+        console.log('Summarizer created, starting summarization...');
+
+        const summary = await summarizer.summarize(text);
+
+        output.innerHTML = `<pre>${summary}</pre>`;
+        status.innerHTML = '✅ Summarizer API测试成功！';
+        status.className = 'test-section success';
+        console.log('Summarizer test completed');
+
+        summarizer.destroy();
+
+      } catch (error) {
+        console.error('Summarizer test failed:', error);
+        status.innerHTML = `❌ Summarizer API测试失败: ${error.message}`;
+        status.className = 'test-section error';
+      }
+    }
+
+    // 测试Proofreader API
+    async function testProofreader() {
+      const status = document.getElementById('proofreader-status');
+      const output = document.getElementById('proofreader-output');
+      
+      status.innerHTML = '测试中...';
+      status.className = 'test-section loading';
+      output.innerHTML = '';
+
+      try {
+        const text = document.getElementById('proofreader-text').value;
+
+        console.log('Creating Proofreader...');
+
+        const proofreader = await Proofreader.create({
+          includeCorrectionTypes: true,
+          includeCorrectionExplanations: true,
+          expectedInputLanguagues: ['zh', 'en'],
+          correctionExplanationLanguage: 'zh'
+        });
+
+        console.log('Proofreader created, starting proofreading...');
+
+        const { correctedInput, corrections } = await proofreader.proofread(text);
+
+        let html = `<h4>修正后的文本:</h4><pre>${correctedInput}</pre>`;
+        
+        if (corrections && corrections.length > 0) {
+          html += `<h4>发现的错误 (${corrections.length}个):</h4><ul>`;
+          corrections.forEach((correction, index) => {
+            html += `<li><strong>${correction.type || '其他'}:</strong> ${correction.explanation || ''} → 建议: ${correction.correction || '[删除]'}</li>`;
+          });
+          html += '</ul>';
+        } else {
+          html += '<p>未发现错误</p>';
+        }
+
+        output.innerHTML = html;
+        status.innerHTML = '✅ Proofreader API测试成功！';
+        status.className = 'test-section success';
+        console.log('Proofreader test completed');
+
+      } catch (error) {
+        console.error('Proofreader test failed:', error);
+        status.innerHTML = `❌ Proofreader API测试失败: ${error.message}`;
+        status.className = 'test-section error';
+      }
+    }
+
+    // 页面加载时自动检查API
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('页面加载完成，检查API可用性...');
+      checkAPIs();
+    });
+  </script>
+</body>
+</html>
