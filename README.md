@@ -35,6 +35,23 @@
 - Chrome浏览器（支持Chrome AI功能的版本）
 - 需要加入Chrome AI Early Preview Program
 
+### 权限设置
+
+在使用扩展之前，需要启用以下Chrome标志：
+
+1. 访问Chrome设置页面：`chrome://flags/`
+
+2. 启用以下四个标志（设置为Enabled）：
+   - `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`
+   - `chrome://flags/#writer-api-for-gemini-nano`
+   - `chrome://flags/#rewriter-api-for-gemini-nano`
+   - `chrome://flags/#proofreader-api-for-gemini-nano`
+
+3. 启用设备内部页面：
+   - `chrome://on-device-internals`
+
+4. 重启Chrome浏览器使设置生效
+
 ### 安装步骤
 1. 下载或克隆此项目到本地
 2. 打开Chrome浏览器，访问 `chrome://extensions/`
@@ -60,6 +77,14 @@ Chrome Extension
 ├── popup.html/js          # 扩展弹窗界面
 ├── content.js/css         # 内容脚本，注入到Google Docs
 ├── sidebar.html/css/js    # 侧边栏功能界面
+├── modules/               # 模块化功能代码
+│   ├── generation/        # 故事生成模块
+│   ├── analysis/          # 情节分析模块
+│   ├── rewriting/         # 情节重写模块
+│   ├── proofreading/      # 语法检查模块
+│   └── utils/             # 工具模块
+├── api-test.html          # API测试页面
+├── debug-*.md            # 调试指南
 └── README.md              # 说明文档
 ```
 
@@ -86,10 +111,29 @@ chrom-built-in-ai/
 ├── content.css            # 内容样式
 ├── sidebar.html           # 侧边栏页面
 ├── sidebar.css            # 侧边栏样式
-├── sidebar.js             # 侧边栏逻辑
+├── sidebar.js             # 侧边栏主控制器
+├── api-test.html          # API测试页面
+├── permissions-check.js   # 权限检查脚本
+├── debug-helper.js        # 调试辅助脚本
+├── debug-guide.md         # 调试指南
+├── debug-checklist.md     # 调试检查清单
+├── INSTALL.md             # 安装指南
+├── PROOFREADER_SETUP.md   # Proofreader API设置指南
 ├── README.md              # 项目说明
-└── reference/             # 参考示例
-    └── web-ai-demos/      # Chrome AI演示
+└── modules/               # 模块化代码
+    ├── generation/        # 故事生成模块
+    │   └── StoryGenerator.js
+    ├── analysis/          # 情节分析模块
+    │   └── PlotAnalyzer.js
+    ├── rewriting/         # 情节重写模块
+    │   └── PlotRewriter.js
+    ├── proofreading/      # 语法检查模块
+    │   └── TextProofreader.js
+    ├── utils/             # 工具模块
+    │   ├── ClipboardUtils.js
+    │   ├── APIChecker.js
+    │   └── DocumentUtils.js
+    └── README.md          # 模块说明
 ```
 
 ## 🔧 开发说明
